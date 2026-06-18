@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Farming Pakcoy v.2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #38bdf8, #34d399);
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 h-screen flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-slate-800 via-[#0f172a] to-slate-950">
+
+    <header class="glass-panel border-b border-slate-700 p-4 shadow-2xl z-20 sticky top-0">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <h1 class="text-2xl font-extrabold tracking-tight text-gradient">
+                <span class="text-xl mr-2">🌱</span>AI Harvest Detector
+            </h1>
+            <div class="flex items-center gap-3 bg-slate-900/50 px-4 py-2 rounded-full border border-slate-700/50">
+                <span class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]"></span>
+                </span>
+                <span class="text-xs font-bold text-emerald-400 tracking-wider">SYSTEM ONLINE</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden container mx-auto">
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                
+                <section class="glass-panel p-8 rounded-3xl shadow-2xl space-y-6 relative overflow-hidden group">
+                    <div class="absolute -top-20 -right-20 w-40 h-40 bg-sky-500 rounded-full mix-blend-screen filter blur-[80px] opacity-20 transition-opacity duration-700"></div>
+
+                    <div class="flex items-center gap-3 pb-4 border-b border-slate-700/50">
+                        <div class="p-2 bg-sky-500/20 rounded-lg text-sky-400">🤖</div>
+                        <h2 class="text-xl font-bold text-white">Parameter Analisa Model</h2>
+                    </div>
+                    
+                    <form id="predictForm" class="space-y-6 relative z-10">
+                        
+                        <div class="bg-slate-900/50 p-5 rounded-2xl border border-slate-700/50 transition-all duration-300">
+                            <label class="block text-sm font-bold text-slate-300 mb-3 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                Upload Citra Pakcoy (CNN)
+                            </label>
+                            <input type="file" id="imageFile" accept="image/*" required 
+                                class="w-full text-sm text-slate-400 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-sky-500/20 file:text-sky-400 hover:file:bg-sky-500/30 transition cursor-pointer outline-none">
+                            
+                            <div id="preview-input-container" class="hidden mt-4 relative flex justify-center border-2 border-dashed border-slate-600 rounded-xl p-3 bg-slate-950/50">
+                                <img id="preview-input-img" src="" alt="Preview Gambar" class="max-h-48 rounded-lg object-contain shadow-lg">
+                                <button type="button" id="btnRemoveImage" class="absolute -top-3 -right-3 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 shadow-lg transition-transform transform hover:scale-110 border-2 border-slate-900 z-10" title="Hapus Gambar">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-5">
+                            <div class="bg-slate-900/50 p-5 rounded-2xl border border-slate-700/50">
+                                <label class="block text-sm font-bold text-slate-300 mb-2">💧 Kelembaban Pagi (%)</label>
+                                <input type="number" id="kPagi" value="65" required class="w-full bg-slate-950/50 px-4 py-3 border border-slate-700 rounded-xl text-white focus:ring-2 focus:ring-sky-500 outline-none transition font-mono text-lg">
+                            </div>
+                            <div class="bg-slate-900/50 p-5 rounded-2xl border border-slate-700/50">
+                                <label class="block text-sm font-bold text-slate-300 mb-2">💧 Kelembaban Sore (%)</label>
+                                <input type="number" id="kSore" value="52" required class="w-full bg-slate-950/50 px-4 py-3 border border-slate-700 rounded-xl text-white focus:ring-2 focus:ring-sky-500 outline-none transition font-mono text-lg">
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnSubmit" class="w-full bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold py-4 rounded-xl shadow-[0_0_20px_rgba(2,132,199,0.4)] transition-all transform hover:-translate-y-1 flex justify-center items-center gap-3 text-lg group">
+                            <svg id="loading-spinner" class="hidden animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span id="btnText">Eksekusi Model AI 🚀</span>
+                        </button>
+                    </form>
+                </section>
+
+                <div class="space-y-8 flex flex-col h-full">
+                    <section class="glass-panel p-8 rounded-3xl shadow-2xl flex-1 flex flex-col items-center justify-center text-center relative overflow-hidden border-t border-t-sky-500/30">
+                        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent"></div>
+                        
+                        <h2 class="text-xl font-bold text-white mb-6 w-full text-left flex items-center gap-2">
+                            <span class="p-1.5 bg-emerald-500/20 rounded-lg text-emerald-400">📊</span> Hasil Prediksi Sistem
+                        </h2>
+                        
+                        <div id="result-wrapper" class="hidden flex flex-col md:flex-row items-center gap-6 bg-slate-900/80 p-6 rounded-2xl border border-slate-700/80 w-full shadow-inner relative z-10 transition-all duration-500">
+                            
+                            <div class="w-40 h-40 shrink-0 rounded-2xl border-2 border-sky-500/50 overflow-hidden bg-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+                                <img id="result-img" class="object-cover w-full h-full transform hover:scale-110 transition-transform duration-500" src="" alt="Citra Pakcoy">
+                            </div>
+
+                            <div class="flex-1 flex flex-col justify-center text-left space-y-2">
+                                <span class="px-3 py-1 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-full w-max border border-emerald-500/30">Fase Ditemukan</span>
+                                <div id="result-fase" class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-300 leading-tight pb-1">...</div>
+                                <div class="h-px w-full bg-gradient-to-r from-slate-700 to-transparent my-2"></div>
+                                <p id="result-detail" class="text-sm font-medium text-slate-400"></p>
+                            </div>
+                        </div>
+
+                        <div id="loading-placeholder" class="text-center p-12 w-full text-slate-500 font-medium border-2 border-dashed border-slate-700/50 rounded-2xl flex flex-col items-center gap-4">
+                            <div class="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center border border-slate-700">
+                                <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            Sistem Siap Menerima Data Input
+                        </div>
+                    </section>
+                    
+                    <section class="glass-panel p-6 rounded-3xl shadow-xl flex-1 max-h-[300px] flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-sm font-bold text-slate-300">📈 Tracking Sensor (Time-Series)</h2>
+                            <span class="text-[10px] bg-slate-800 px-2 py-1 rounded text-slate-400 border border-slate-700">Mei 2026</span>
+                        </div>
+                        <div class="flex-1 relative w-full h-full">
+                            <canvas id="myChart"></canvas>
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('myChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['H1', 'H5', 'H10', 'H15', 'H20', 'H25', 'H30'],
+                datasets: [{
+                    label: 'Rata-Rata',
+                    data: [58.5, 44.5, 65.5, 35.5, 52.5, 63.5, 30.5],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true, tension: 0.5, borderWidth: 3, 
+                    pointBackgroundColor: '#fff', pointBorderColor: '#10b981', pointBorderWidth: 2, pointRadius: 4
+                }]
+            },
+            options: { 
+                responsive: true, maintainAspectRatio: false, 
+                scales: { 
+                    y: { display: false, beginAtZero: false }, 
+                    x: { grid: { display: false, color: '#334155' }, ticks: { color: '#94a3b8', font: {size: 10} } } 
+                }, 
+                plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+                interaction: { mode: 'nearest', axis: 'x', intersect: false }
+            }
+        });
+
+        // LOGIKA PREVIEW & HAPUS GAMBAR
+        const imageInput = document.getElementById('imageFile');
+        const previewContainer = document.getElementById('preview-input-container');
+        const previewImg = document.getElementById('preview-input-img');
+        const resultImg = document.getElementById('result-img');
+        const btnRemoveImage = document.getElementById('btnRemoveImage');
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    resultImg.src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Fungsi saat tombol hapus X diklik
+        btnRemoveImage.addEventListener('click', function() {
+            imageInput.value = ''; // Kosongkan input file
+            previewContainer.classList.add('hidden'); // Sembunyikan preview
+            previewImg.src = '';
+            resultImg.src = '';
+        });
+
+        // LOGIKA SUBMIT
+        document.getElementById('predictForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btnSubmit');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('loading-spinner');
+            const resultWrapper = document.getElementById('result-wrapper');
+            const placeholder = document.getElementById('loading-placeholder');
+            
+            btnText.innerText = "Menganalisa Data...";
+            spinner.classList.remove('hidden');
+            btn.classList.add('opacity-80', 'cursor-not-allowed', 'from-slate-600', 'to-slate-700');
+            btn.disabled = true;
+            
+            placeholder.classList.add('hidden');
+            resultWrapper.classList.add('hidden');
+            
+            const formData = new FormData();
+            formData.append("file", imageInput.files[0]);
+            formData.append("kelembaban_pagi", document.getElementById('kPagi').value);
+            formData.append("kelembaban_sore", document.getElementById('kSore').value);
+
+            try {
+                const response = await fetch("http://76.13.218.247:8001/predict", {
+                    method: "POST",
+                    body: formData
+                });
+                
+                if (!response.ok) throw new Error("Server error");
+                const data = await response.json();
+                
+                if(data.status === "success") {
+                    document.getElementById('result-fase').innerText = data.fase;
+                    document.getElementById('result-detail').innerHTML = `
+                        <span class="text-sky-400 font-bold">CNN:</span> ${data.detail.analisa_cnn} <br> 
+                        <span class="text-emerald-400 font-bold">LSTM:</span> ${data.detail.analisa_lstm}
+                    `;
+                    
+                    resultWrapper.classList.remove('hidden');
+                    resultWrapper.classList.add('animate-[pulse_0.5s_ease-in-out]');
+                }
+            } catch (error) {
+                alert("GAGAL TERHUBUNG KE API.\nPastikan uvicorn menyala di VPS dan akses website ini dari http:// (bukan https://).");
+                console.error(error);
+                placeholder.innerText = "Koneksi ke Mesin AI Terputus.";
+                placeholder.classList.remove('hidden');
+            } finally {
+                btnText.innerText = "Eksekusi Model AI 🚀";
+                spinner.classList.add('hidden');
+                btn.classList.remove('opacity-80', 'cursor-not-allowed', 'from-slate-600', 'to-slate-700');
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

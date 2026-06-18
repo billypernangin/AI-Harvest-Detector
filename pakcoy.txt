@@ -1,0 +1,157 @@
+// --- KODE BLYNK ---
+#define BLYNK_TEMPLATE_ID "TMPL6hQfhfd-K"
+#define BLYNK_TEMPLATE_NAME "Penyiram Otomatis"
+#define BLYNK_AUTH_TOKEN "7_g75PAFimW-o4lus0MtHUwDvmXC9irA"
+
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+#include <LiquidCrystal_I2C.h>
+#include "BluetoothSerial.h"
+
+// --- DEFINISI PIN ---
+#define SOIL_PIN 34
+#define RELAY_PIN 5 
+
+// --- WIFI ---
+char ssid[] = "Pribadi";
+char pass[] = "1sampai10";
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+BlynkTimer timer;
+BluetoothSerial SerialBT;
+
+const int nilaiKering = 4095; 
+const int nilaiBasah = 1000;
+bool statusPompaNyala = false; 
+
+void bacaDanKirimData() {
+  int nilaiAnalog = analogRead(SOIL_PIN);
+  int persenTanah = map(nilaiAnalog, nilaiKering, nilaiBasah, 0, 100);
+  persenTanah = constrain(persenTanah, 0, 100);
+
+  // --- Trik Cuci Muka LCD ---
+  // Mencegah layar error / kotak-kotak akibat radiasi elektromagnetik pompa
+  lcd.init(); 
+  lcd.backlight();
+  
+  String statusTanahText = "";
+
+  // --- LOGIKA POMPA (ON JIKA DI BAWAH 60%) ---
+  if (persenTanah < 60) {
+    digitalWrite(RELAY_PIN, LOW); // Pompa ON
+    statusPompaNyala = true;
+    statusTanahText = "KERING";
+    
+    if (Blynk.connected()) { 
+      Blynk.virtualWrite(V2, "ON");     // Kirim teks "ON" ke V2
+      Blynk.virtualWrite(V3, "KERING"); // Kirim teks "KERING" ke V3
+    }
+  } 
+  // --- LOGIKA POMPA (OFF JIKA SUDAH MENCAPAI 80%) ---
+  else if (persenTanah >= 80) { 
+    digitalWrite(RELAY_PIN, HIGH); // Pompa OFF
+    statusPompaNyala = false;
+    statusTanahText = "BASAH";
+    
+    if (Blynk.connected()) { 
+      Blynk.virtualWrite(V2, "OFF");    // Kirim teks "OFF" ke V2
+      Blynk.virtualWrite(V3, "BASAH");  // Kirim teks "BASAH" ke V3
+    }
+  } else {
+    // Jika angka di antara 60-80, biarkan teks mengikuti kondisi sebelumnya
+    statusTanahText = (persenTanah < 70) ? "KERING" : "BASAH";
+  }
+
+  // --- TAMPILAN KE LCD ---
+  lcd.setCursor(0, 0);
+  lcd.print("Tnh:"); lcd.print(persenTanah); lcd.print("% ["); lcd.print(statusTanahText); lcd.print("]");
+  
+  lcd.setCursor(0, 1);
+  if (statusPompaNyala) {
+    lcd.print("Pompa: ON (NYALA)");
+  } else {
+    lcd.print("Pompa: OFF(MATI)");
+  }
+
+  // --- KIRIM DATA KE BLYNK (Angka Kelembapan) & BLUETOOTH ---
+  if (Blynk.connected()) {
+    Blynk.virtualWrite(V1, persenTanah);
+  }
+  SerialBT.print("Tanah: "); SerialBT.print(persenTanah); 
+  SerialBT.print("% ["); SerialBT.print(statusTanahText); SerialBT.println("]");
+
+  // --- FITUR AUTO-RECONNECT BLYNK ---
+  // Jika WiFi ada tapi koneksi server Blynk putus, sambungkan ulang secara diam-diam
+  if (WiFi.status() == WL_CONNECTED && !Blynk.connected()) {
+    SerialBT.println(">> Mencoba terhubung ulang ke Blynk...");
+    Blynk.connect(); 
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Menyalakan Bluetooth
+  SerialBT.begin("kebun kaputama"); 
+  
+  // Mengunci Pompa agar OFF saat alat pertama kali dicolok
+  pinMode(RELAY_PIN, OUTPUT_OPEN_DRAIN); 
+  digitalWrite(RELAY_PIN, HIGH); 
+  
+  // Menyalakan Layar LCD
+  lcd.init();
+  lcd.backlight();
+  lcd.print("Menghubungkan...");
+
+  // --- KONEKSI WIFI (Mode Anti-Macet / Non-Blocking) ---
+  WiFi.begin(ssid, pass);
+  int percobaan = 0;
+  while (WiFi.status() != WL_CONNECTED && percobaan < 10) {
+    delay(500);
+    percobaan++;
+  }
+
+  // --- KONEKSI BLYNK AWAL ---
+  Blynk.config(BLYNK_AUTH_TOKEN);
+  if (WiFi.status() == WL_CONNECTED) {
+    Blynk.connect(3000); // Ketuk pintu server Blynk selama maksimal 3 detik
+  }
+  
+  // Menampilkan Laporan Koneksi di Layar
+  lcd.clear();
+  if (WiFi.status() == WL_CONNECTED && Blynk.connected()) {
+    lcd.print("WiFi & Blynk OK");
+  } else if (WiFi.status() == WL_CONNECTED && !Blynk.connected()) {
+    lcd.print("WiFi OK,Blynk X"); 
+  } else {
+    lcd.print("Mode Offline!"); 
+  }
+  delay(1500);
+  lcd.clear();
+
+  // Menjalankan fungsi baca sensor dan atur pompa setiap 2 detik
+  timer.setInterval(2000L, bacaDanKirimData);
+}
+
+void loop() {
+  // Hanya jalankan sistem Blynk jika sedang terhubung internet
+  if (Blynk.connected()) { 
+    Blynk.run(); 
+  }
+  
+  timer.run(); // Menjalankan timer utama
+  
+  // --- KONTROL MANUAL LEWAT BLUETOOTH (Bisa dipakai saat tidak ada internet) ---
+  if (SerialBT.available()) {
+    char pesan = SerialBT.read();
+    if (pesan == '1') {
+       digitalWrite(RELAY_PIN, LOW); 
+       statusPompaNyala = true;
+       SerialBT.println(">> PERINTAH MANUAL: Pompa ON");
+    } else if (pesan == '0') {
+       digitalWrite(RELAY_PIN, HIGH); 
+       statusPompaNyala = false;
+       SerialBT.println(">> PERINTAH MANUAL: Pompa OFF");
+    }
+  }
+}

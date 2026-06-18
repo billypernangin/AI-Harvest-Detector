@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-multipart
+pillow
+tensorflow==2.15.0
+numpy
